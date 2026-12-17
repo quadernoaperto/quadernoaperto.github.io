@@ -240,6 +240,12 @@ section{padding-block:clamp(3.2rem,7vh,5.5rem)}
 .e-title{font-family:var(--font-d);font-weight:600;font-size:1.05rem;text-align:left;padding:0;display:inline-flex;gap:.5rem;align-items:baseline}
 .e-title:hover{color:var(--c)}
 .e-sub{display:block;font-family:var(--font-m);font-size:.66rem;letter-spacing:.03em;color:var(--ink-2);margin-top:.3rem}
+.rel{margin-top:.9rem;display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.rel-h{font-family:var(--font-m);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin-right:.2rem}
+.rel-chip{font:inherit;font-size:.78rem;line-height:1.35;background:var(--paper-3);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.22rem .65rem;cursor:pointer;text-align:left}
+.rel-chip span{font-family:var(--font-m);font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-right:.35rem}
+.rel-chip:hover,.rel-chip:focus-visible{border-color:var(--accent)}
+.rel-card{margin-top:.6rem}
 .e-desc{display:block;color:var(--ink-2);font-size:.87rem;line-height:1.5;margin-top:.4rem;max-width:52ch}
 .essay .f-actions{opacity:0}
 .essay:hover .f-actions,.essay:focus-within .f-actions{opacity:1}
@@ -812,6 +818,7 @@ footer{background:#1B1712;color:#F0E8D5;padding:clamp(3.5rem,8vh,5.5rem) 0 2rem;
         <p class="m-kicker" id="mKicker">—</p>
         <h3 id="mTitle">—</h3>
         <p class="m-desc" id="mDesc">—</p>
+        <div id="mRel"></div>
         <dl class="m-meta">
           <div><dt>Formato</dt><dd id="mFormat">—</dd></div>
           <div><dt>Pubblicata</dt><dd id="mDate">—</dd></div>
@@ -849,6 +856,7 @@ footer{background:#1B1712;color:#F0E8D5;padding:clamp(3.5rem,8vh,5.5rem) 0 2rem;
       </aside>
       <div class="op-main">
         <p class="op-desc" id="opDesc">—</p>
+        <div id="opRel"></div>
         <ol class="op-list" id="opList"></ol>
       </div>
     </div>
@@ -1105,6 +1113,7 @@ function renderProjects(){
       <span class="proj-tag">${m.label}${p.cls?' · '+p.cls+'ª':''} · sito interattivo</span>
       <h3>${esc(p.title)}</h3>
       <p>${esc(p.desc)}</p>
+      ${relHtml('progetto:'+p.id,'rel-card')}
       <div class="proj-actions">
         <a class="btn accent" href="${esc(p.url)}" target="_blank" rel="noopener"><i data-lucide="external-link"></i> Apri il progetto</a>
         <span class="mono">${esc(shortHost(p.url))}</span>
@@ -1315,6 +1324,7 @@ function renderFilms(){
         <button class="e-title" data-act="view" data-file="${f.id}"><span class="f-sec">¶</span><em>${esc(f.title)}</em>${f.year?' <span class="mono" style="font-weight:400;font-size:.8rem">('+esc(f.year)+')</span>':''}</button>
         <span class="e-sub">${parts.filter(Boolean).join(' · ')}</span>
         <span class="e-desc">${esc(f.desc)}</span>
+        ${relHtml(f.id,'rel-card')}
       </div>
       <span class="f-dl" title="${isLink?'Aperture':'Scaricamenti'}"><i data-lucide="${isLink?'external-link':'arrow-down-to-line'}"></i><b data-dl="${f.id}">${f.dl}</b></span>
       <span class="f-actions">
@@ -1745,6 +1755,7 @@ function fillModal(x){
   }
   $('#mTitle').textContent=f.title;
   $('#mDesc').textContent=f.desc;
+  $('#mRel').innerHTML=relHtml(kind==='saggio'&&f.work?'opera:'+f.work.id:f.id);
   $('#mDate').textContent=fmtDate(f.date);
   $('#mSize').textContent=fmtSize(f.size);
   $('#mDl').textContent=f.dl;
@@ -1786,6 +1797,42 @@ function closeModal(silent){
   if(!silent) history.replaceState(null,'',location.pathname+location.search);
 }
 
+/* ════════ COLLEGATI (collegati.json: ogni collegamento vale nei due sensi) ════════ */
+let REL=new Map();
+async function loadCollegati(){
+  try{
+    const r=await fetch('collegati.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok) return;
+    const j=await r.json(), m=new Map();
+    const add=(a,b)=>{ if(a===b)return; if(!m.has(a))m.set(a,new Set()); m.get(a).add(b); };
+    Object.entries(j.collegamenti||{}).forEach(([a,list])=>(list||[]).forEach(b=>{add(a,b);add(b,a);}));
+    REL=m; renderProjects(); renderFilms();
+    if(currentFile){ const f=currentFile.f; $('#mRel').innerHTML=relHtml(currentFile.kind==='saggio'&&f.work?'opera:'+f.work.id:f.id); }
+    if(currentOpera) $('#opRel').innerHTML=relHtml('opera:'+currentOpera.id);
+  }catch{}
+}
+const REL_ORDER={lezione:0,opera:1,film:2,progetto:3,app:4,saggio:1};
+function relItem(ref){
+  if(ref.startsWith('opera:')){ const w=WORKS.find(x=>x.id===ref.slice(6)); return w&&{ref,kind:'opera',label:'Saggio',title:w.title+(w.author?' — '+w.author:'')}; }
+  if(ref.startsWith('progetto:')){ const p=PROJECTS.find(x=>x.id===ref.slice(9)); return p&&{ref,kind:'progetto',label:'Progetto',title:p.title,url:p.url}; }
+  const x=fileMap.get(ref); if(!x) return null;
+  return {ref,kind:x.kind,label:{lezione:'Lezione',film:'Film',app:'Pagina sparsa',saggio:'Saggio'}[x.kind],title:x.f.title};
+}
+function relHtml(ref,cls){
+  const items=[...(REL.get(ref)||[])].map(relItem).filter(Boolean).sort((a,b)=>REL_ORDER[a.kind]-REL_ORDER[b.kind]);
+  if(!items.length) return '';
+  return `<div class="rel${cls?' '+cls:''}"><span class="rel-h">Collegati</span>${items.map(i=>`<button type="button" class="rel-chip" data-rel="${esc(i.ref)}"><span>${i.label}</span>${esc(i.title)}${i.kind==='film'||i.kind==='progetto'?' ↗':''}</button>`).join('')}</div>`;
+}
+function openRel(ref){
+  const i=relItem(ref); if(!i) return;
+  if(i.kind==='progetto'){ window.open(i.url,'_blank','noopener'); return; }
+  if(i.kind==='film'){ openFile(ref); return; }
+  if($('#modBack').classList.contains('open')) closeModal(true);
+  if($('#opBack').classList.contains('open')) closeOpera(true);
+  i.kind==='opera' ? openOpera(ref.slice(6)) : openFile(ref);
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-rel]'); if(!b) return; e.preventDefault(); e.stopPropagation(); openRel(b.dataset.rel); },true);
+
 /* ════════ PAGINA DELL'OPERA ════════ */
 let currentOpera=null;
 function fillOpera(w){
@@ -1801,6 +1848,7 @@ function fillOpera(w){
     `<b>${w.parts.length}</b> parti · ${m.sym} ${m.label}${w.cls?' · '+w.cls+'ª':''}<br>`+
     `ultima parte pubblicata: ${fmtDate(w.date)}`;
   $('#opDesc').textContent=w.desc||'Un percorso di saggistica diviso in parti numerate: la numerazione indica l\u2019ordine di lettura consigliato.';
+  $('#opRel').innerHTML=relHtml('opera:'+w.id);
   $('#opNote').textContent = (w.status==='done')
     ? 'Pubblicazione completa: tutte le parti dell\u2019opera sono nell\u2019archivio. La numerazione indica l\u2019ordine di lettura consigliato.'
     : 'Pubblicazione in corso: ulteriori parti arriveranno. La numerazione indica l\u2019ordine di lettura consigliato.';
@@ -2913,6 +2961,7 @@ async function loadPublicData(){
         if(j.subjects.some(s=>s.files&&s.files.length)||j.essays.length||j.films.length||j.apps.length){
           store.set(SNAP,JSON.stringify(j));
           useData(j.subjects,j.essays,j.films,j.apps);
+          openFromHash();
           return;
         }
         break;
@@ -2927,6 +2976,7 @@ async function loadPublicData(){
       const j=normalizeArchive(JSON.parse(snap));
       if(j.subjects.some(s=>s.files&&s.files.length)||j.essays.length||j.films.length||j.apps.length){
         useData(j.subjects,j.essays,j.films,j.apps);
+        openFromHash();
         toast('Rete inaffidabile: mostro l\u2019ultima copia salvata dell\u2019archivio.','wifi-off');
       }
     }catch{}
@@ -3231,13 +3281,17 @@ function boot(){
   icons();
   const cy=$('#copyYear'); if(cy) cy.textContent=String(new Date().getFullYear());
   const tTop=$('#teacherTop'); if(tTop) tTop.hidden=!TCFG;
-  loadPublicData();
+  loadPublicData(); loadCollegati();
   const idle=window.requestIdleCallback||(cb=>setTimeout(cb,1500));
   idle(()=>{ ensurePdfJs().catch(()=>{}); });
+  openFromHash();
+}
+/* apre la scheda indicata nel link (#lezione-…, #opera-…): va richiamata quando arrivano i dati */
+function openFromHash(){
   const w0=location.hash.match(/^#opera-(.+)$/);
   if(w0){ const w=WORKS.find(x=>x.id===w0[1]); if(w){ fillOpera(w); $('#opBack').classList.add('open'); document.body.classList.add('locked'); } }
   const m0=location.hash.match(/^#(?:lezione|saggio|film|app)-(.+)$/);
-  if(m0&&fileMap.has(m0[1])) openFile(m0[1]);
+  if(m0&&fileMap.has(m0[1])&&!$('#modBack').classList.contains('open')) openFile(m0[1]);
 }
 try{ boot(); }
 catch(err){

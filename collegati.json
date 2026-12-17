@@ -1,0 +1,24 @@
+{
+  "_nota": "Collegamenti tra lezioni, saggi (opera:ID), film, progetti (progetto:ID) e pagine sparse. Ogni collegamento si scrive una volta sola: il sito lo mostra da entrambe le parti. Gli ID che non esistono ancora vengono ignorati.",
+  "collegamenti": {
+    "film-le-mani-sulla-citta": ["progetto:secondo-dopoguerra", "il-pensiero-di-karl-marx", "film-uomini-contro", "film-la-classe-operaia-va-in-paradiso"],
+    "film-un-piccione-seduto-su-un-ramo": ["hegel-la-fenomenologia-del-sistema", "hegel-e-l-architettura-logica-dell-idealismo", "l-eta-napoleonica"],
+    "film-noi-credevamo": ["l-eta-della-restaurazione", "opera:l-eta-della-gloria"],
+    "film-flags-of-our-fathers": ["film-lettere-da-iwo-jima", "progetto:seconda-guerra-mondiale"],
+    "film-lettere-da-iwo-jima": ["progetto:seconda-guerra-mondiale"],
+    "film-io-daniel-blake": ["film-la-legge-del-mercato", "film-nomadland", "opera:il-capitale-nell-antropocene", "film-la-classe-operaia-va-in-paradiso"],
+    "film-la-legge-del-mercato": ["film-nomadland", "il-pensiero-di-karl-marx", "opera:il-capitale-nell-antropocene", "film-la-classe-operaia-va-in-paradiso"],
+    "film-nomadland": ["opera:il-capitale-nell-antropocene", "film-la-classe-operaia-va-in-paradiso"],
+    "film-terra-e-liberta": ["film-il-vento-che-accarezza-lerba", "progetto:antefatti-2gm", "il-pensiero-di-karl-marx"],
+    "film-il-vento-che-accarezza-lerba": ["le-origini-e-gli-sviluppi-della-prima-guerra-mondiale"],
+    "film-orizzonti-di-gloria": ["film-niente-di-nuovo-sul-fronte-occidentale", "film-uomini-contro", "le-origini-e-gli-sviluppi-della-prima-guerra-mondiale"],
+    "film-niente-di-nuovo-sul-fronte-occidentale": ["film-uomini-contro", "le-origini-e-gli-sviluppi-della-prima-guerra-mondiale", "belle-epoque-e-societa-di-massa"],
+    "film-uomini-contro": ["le-origini-e-gli-sviluppi-della-prima-guerra-mondiale", "l-eta-giolittiana"],
+    "film-la-classe-operaia-va-in-paradiso": ["film-sette-minuti", "il-pensiero-di-karl-marx"],
+    "film-sette-minuti": ["il-pensiero-di-karl-marx", "film-io-daniel-blake", "film-la-legge-del-mercato", "film-nomadland"],
+    "opera:cosa-puo-un-corpo": ["la-filosofia-di-baruch-spinoza"],
+    "opera:il-re-medioevale": ["innocenzo-iii-l-impero-e-le-monarchie-medievali-5", "progetto:bouvines"],
+    "opera:la-nascita-del-terzo-reich": ["progetto:antefatti-2gm"],
+    "opera:storia-del-fascismo": ["progetto:antefatti-2gm"]
+  }
+}
