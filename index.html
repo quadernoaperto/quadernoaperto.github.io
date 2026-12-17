@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Quaderno Aperto — Prof. Valerio Ciaco · Filosofia &amp; Storia, archivio del triennio</title>
 <meta name="description" content="Il repository didattico del Prof. Valerio Ciaco: lezioni, saggi, riassunti, schede di film e pagine sparse di Filosofia e Storia per il triennio, da consultare e scaricare.">
+<link rel="canonical" href="https://quadernoaperto.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="Quaderno Aperto">
+<meta property="og:title" content="Quaderno Aperto — Prof. Valerio Ciaco · Filosofia &amp; Storia">
+<meta property="og:description" content="Lezioni, saggi, riassunti e schede di film di Filosofia e Storia per il triennio: da leggere e scaricare liberamente.">
+<meta property="og:url" content="https://quadernoaperto.github.io/">
+<meta property="og:image" content="https://quadernoaperto.github.io/copertina.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Quaderno Aperto: le lezioni non finiscono con la campanella.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23C33A1E'/><text x='32' y='45' font-family='Georgia,serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23FFF6EC'>Q</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -135,6 +147,8 @@ h1 .hand path{fill:none;stroke:var(--accent);stroke-width:4.5;stroke-linecap:rou
 .diario{border-block:1.5px solid var(--ink);background:var(--paper-2);display:flex;align-items:stretch}
 .diario-label{flex:none;display:flex;align-items:center;gap:.55rem;background:var(--accent);color:var(--accent-ink);font-family:var(--font-m);font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;padding:.75rem 1.1rem;border-right:1.5px solid var(--ink);font-weight:500}
 .diario-label svg{width:14px;height:14px}
+/* contatori nascosti finché non ci sono numeri veri: togliere questa riga per riattivarli */
+.f-dl,.t-dl{display:none!important}
 .diario-track{flex:1;overflow:hidden;display:flex;align-items:center}
 .diario-move{display:flex;white-space:nowrap;animation:scroll 55s linear infinite}
 .diario:hover .diario-move,.diario:focus-within .diario-move{animation-play-state:paused}
@@ -465,7 +479,7 @@ footer{background:#1B1712;color:#F0E8D5;padding:clamp(3.5rem,8vh,5.5rem) 0 2rem;
       <a href="#saggistica">Saggi</a>
       <a href="#filmoteca">Filmoteca</a>
       <a href="#approfondimenti">Approfondimenti</a>
-      <a href="#classifica">Classifica</a>
+      <a href="#classifica" hidden>Classifica</a>
       <a href="#guida">Guida</a>
     </nav>
     <div class="head-tools">
@@ -588,7 +602,7 @@ footer{background:#1B1712;color:#F0E8D5;padding:clamp(3.5rem,8vh,5.5rem) 0 2rem;
           <span>Ordina</span>
           <button data-sort="recent" class="on">Recenti</button>
           <button data-sort="az">A–Z</button>
-          <button data-sort="dl">Più scaricati</button>
+          <button data-sort="dl" hidden>Più scaricati</button>
         </div>
       </div>
       <div class="subjects" id="subjects"></div>
@@ -668,7 +682,7 @@ footer{background:#1B1712;color:#F0E8D5;padding:clamp(3.5rem,8vh,5.5rem) 0 2rem;
     </div>
   </section>
 
-  <section class="band" id="classifica">
+  <section class="band" id="classifica" hidden>
     <div class="wrap">
       <div class="sec-head" style="border-top-color:transparent;padding-top:0">
         <div>
@@ -802,7 +816,7 @@ footer{background:#1B1712;color:#F0E8D5;padding:clamp(3.5rem,8vh,5.5rem) 0 2rem;
           <div><dt>Formato</dt><dd id="mFormat">—</dd></div>
           <div><dt>Pubblicata</dt><dd id="mDate">—</dd></div>
           <div><dt>Dimensione</dt><dd id="mSize">—</dd></div>
-          <div><dt>Scaricamenti</dt><dd id="mDl">—</dd></div>
+          <div hidden><dt>Scaricamenti</dt><dd id="mDl">—</dd></div>
         </dl>
         <div class="m-actions">
           <button class="btn accent" id="mRead"><i data-lucide="book-open"></i> Leggi</button>
@@ -1410,7 +1424,7 @@ function renderDiario(){
     const meta = x.kind==='saggio'
       ? (x.f.work?`«${x.f.work.title}» · P.${x.f.part||'?'}`:`Saggio · ${(SUBJ_META[x.f.subj]||SUBJ_META.x).label}`)
       : x.kind==='film'
-        ? `Film · ${x.f.film||''}`
+        ? `Film · ${x.f.director?'regia di '+x.f.director:(x.f.year||'')}`
         : x.kind==='app'
           ? 'Pagina sparsa'
           : `${x.s.name} · ${x.f.cls}ª`;
@@ -1785,8 +1799,7 @@ function fillOpera(w){
   $('#opMeta').innerHTML=
     statusBadge(w)+'<br>'+
     `<b>${w.parts.length}</b> parti · ${m.sym} ${m.label}${w.cls?' · '+w.cls+'ª':''}<br>`+
-    `ultima parte pubblicata: ${fmtDate(w.date)}<br>`+
-    `download totali: <b>${w.dl}</b>`;
+    `ultima parte pubblicata: ${fmtDate(w.date)}`;
   $('#opDesc').textContent=w.desc||'Un percorso di saggistica diviso in parti numerate: la numerazione indica l\u2019ordine di lettura consigliato.';
   $('#opNote').textContent = (w.status==='done')
     ? 'Pubblicazione completa: tutte le parti dell\u2019opera sono nell\u2019archivio. La numerazione indica l\u2019ordine di lettura consigliato.'
