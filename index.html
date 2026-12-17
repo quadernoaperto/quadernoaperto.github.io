@@ -1923,8 +1923,8 @@ function palRender(q){
           : x.kind==='app'
             ? x.f.title+' '+(x.f.source||'')+' '+(x.f.ftype||'')+' '+(SUBJ_META[x.f.subj]||SUBJ_META.x).label
             : x.f.title+' '+(x.kind==='saggio'?((SUBJ_META[x.f.subj]||SUBJ_META.x).label+' '+(x.f.work?x.f.work.title+' '+x.f.work.author:'')):x.s.name);
-      return norm(hay).includes(norm(query));
-    }).slice(0,9);
+      return norm(hay+' '+(x.f.desc||'')).includes(norm(query));
+    }).sort((a,b)=>norm(b.f.title).includes(norm(query))-norm(a.f.title).includes(norm(query))).slice(0,9);
     label=list.length?`${list.length} risultat${list.length===1?'o':'i'}`:'';
   }
   palActive=0; palItems=list.map(x=>({id:x.f.id,kind:x.kind}));
