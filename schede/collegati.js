@@ -10,8 +10,10 @@
     (d.essays||[]).forEach(e=>e.work&&items.set('opera:'+e.work.id,{o:1,label:'Saggio',title:e.work.title+(e.work.author?' — '+e.work.author:''),href:'../#opera-'+e.work.id}));
     (d.films||[]).forEach(f=>f.link&&items.set(f.id,{o:2,label:'Film',title:f.title,href:'../'+f.link}));
     (d.apps||[]).forEach(f=>items.set(f.id,{o:3,label:'Pagina sparsa',title:f.title,href:'../#app-'+f.id}));
+    (c.reel||[]).forEach(r=>items.set('reel:'+r.id,{o:2.5,label:'Reel',title:r.title,href:'../#reel-'+r.id}));
     const rel=new Set();
     Object.entries(c.collegamenti||{}).forEach(([a,l])=>(l||[]).forEach(b=>{ if(a===film.id) rel.add(b); if(b===film.id) rel.add(a); }));
+    (c.reel||[]).forEach(r=>(r.collegati||[]).includes(film.id)&&rel.add('reel:'+r.id));
     const list=[...rel].map(r=>items.get(r)).filter(Boolean).sort((a,b)=>a.o-b.o);
     if(!list.length) return;
     const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
@@ -26,7 +28,7 @@
 .qa-rel a:hover,.qa-rel a:focus-visible{background:rgba(127,127,127,.12)}
 .qa-rel a span{font-size:.7em;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-right:.45rem}
 @media print{.qa-rel{display:none}}
-</style><h2>Collegati</h2><p>Lezioni, saggi e film del Quaderno Aperto da affiancare a questa visione.</p><div>${list.map(i=>`<a href="${esc(i.href)}"><span>${i.label}</span>${esc(i.title)}</a>`).join('')}</div>`;
+</style><h2>Collegati</h2><p>Lezioni, saggi, film e reel del Quaderno Aperto da affiancare a questa visione.</p><div>${list.map(i=>`<a href="${esc(i.href)}"><span>${i.label}</span>${esc(i.title)}</a>`).join('')}</div>`;
     const foot=document.querySelector('footer');
     foot ? foot.before(sec) : document.body.append(sec);
   }catch(e){}

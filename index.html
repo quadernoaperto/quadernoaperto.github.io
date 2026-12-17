@@ -90,6 +90,8 @@ kbd{font-family:var(--font-m);font-size:.66rem;border:1.5px solid var(--line);bo
 .search-pill span{font-size:.85rem;color:var(--ink-2)}
 @media(max-width:720px){.search-pill span,.search-pill kbd{display:none}}
 @media(max-width:660px){.site-nav{display:none}}
+.site-nav{min-width:0;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+@media(max-width:1180px){.site-nav{gap:.75rem;margin-left:0}.site-nav a{letter-spacing:.03em;font-size:.66rem}}
 .hero{position:relative;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 37px,var(--line-soft) 37px 38px);-webkit-mask-image:linear-gradient(#000 55%,transparent 96%);mask-image:linear-gradient(#000 55%,transparent 96%)}
 .hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr);gap:clamp(2rem,4vw,4rem);align-items:center;padding-block:clamp(3.5rem,7vh,5.5rem) clamp(3rem,6vh,4.5rem)}
@@ -181,6 +183,23 @@ h1 .hand path{fill:none;stroke:var(--accent);stroke-width:4.5;stroke-linecap:rou
 .perc-k{font-family:var(--font-m);font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
 .perc-steps b{font-weight:600;font-size:.92rem;line-height:1.3}
 .perc-steps small{font-size:.8rem;color:var(--ink-2);line-height:1.4}
+.reel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1.1rem;margin-top:1.6rem}
+.reel-card{font:inherit;color:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:.45rem}
+.reel-pic{position:relative;aspect-ratio:9/16;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;box-shadow:4px 4px 0 var(--hard);background:var(--paper-3);transition:transform .16s,box-shadow .16s}
+.reel-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.reel-pic::after{content:"▶";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;padding-left:.15rem;background:rgba(0,0,0,.55);color:#fff;font-size:1rem}
+.reel-card:hover .reel-pic,.reel-card:focus-visible .reel-pic{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--hard)}
+.reel-dur{position:absolute;right:.4rem;bottom:.4rem;font-family:var(--font-m);font-size:.6rem;background:rgba(0,0,0,.6);color:#fff;border-radius:3px;padding:.1rem .35rem}
+.reel-card b{font-weight:600;font-size:.88rem;line-height:1.3}
+.reel-dlg{margin:auto;border:1.5px solid var(--ink);border-radius:8px;box-shadow:9px 9px 0 var(--hard);background:var(--paper);color:var(--ink);padding:0;width:min(760px,calc(100% - 1.5rem));max-height:92dvh}
+.reel-dlg::backdrop{background:color-mix(in srgb,var(--hard) 55%,transparent);backdrop-filter:blur(3px)}
+.reel-dlg-in{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:1.4rem;padding:1.2rem}
+.reel-dlg video{width:100%;aspect-ratio:9/16;max-height:80dvh;background:#000;border-radius:6px;display:block}
+.reel-dlg h3{font-family:var(--font-d);font-weight:600;font-size:1.5rem;line-height:1.15;margin:.3rem 2.4rem .6rem 0}
+.reel-dlg p{color:var(--ink-2);font-size:.92rem;line-height:1.55}
+.reel-dlg .m-close{position:absolute;top:.8rem;right:.8rem;z-index:1;background:var(--paper)}
+.reel-ig{margin-top:1rem}
+@media(max-width:640px){.reel-dlg-in{grid-template-columns:1fr}.reel-dlg video{max-height:70dvh;width:auto;margin:0 auto}}
 section{padding-block:clamp(3.2rem,7vh,5.5rem)}
 .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap;border-top:3px double var(--ink);padding-top:1.2rem}
 .sec-note{max-width:40ch;color:var(--ink-2);font-size:.92rem}
@@ -496,6 +515,7 @@ footer{background:#1B1712;color:#F0E8D5;padding:clamp(3.5rem,8vh,5.5rem) 0 2rem;
       <a href="#materie">Indice</a>
       <a href="#saggistica">Saggi</a>
       <a href="#filmoteca">Filmoteca</a>
+      <a href="#reel">Reel</a>
       <a href="#approfondimenti">Approfondimenti</a>
       <a href="#classifica" hidden>Classifica</a>
       <a href="#guida">Guida</a>
@@ -690,6 +710,19 @@ footer{background:#1B1712;color:#F0E8D5;padding:clamp(3.5rem,8vh,5.5rem) 0 2rem;
     </div>
   </section>
 
+  <section id="reel" hidden>
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="kicker">▶ I reel</p>
+          <h2 class="sec-title">Un minuto per cominciare.</h2>
+        </div>
+        <p class="sec-note">Video brevi per entrare in un argomento, un film o un saggio: si guardano qui, senza app, e rimandano alle lezioni collegate.</p>
+      </div>
+      <div class="reel-grid" id="reelCards"></div>
+    </div>
+  </section>
+
   <section id="approfondimenti">
     <div class="wrap">
       <div class="sec-head">
@@ -826,6 +859,20 @@ footer{background:#1B1712;color:#F0E8D5;padding:clamp(3.5rem,8vh,5.5rem) 0 2rem;
     </div>
   </div>
 </div>
+
+<dialog class="reel-dlg" id="reelDlg" aria-labelledby="reelTitle">
+  <button class="ibtn m-close" id="reelClose" aria-label="Chiudi il reel"><i data-lucide="x"></i></button>
+  <div class="reel-dlg-in">
+    <video id="reelVideo" controls playsinline preload="metadata"></video>
+    <div>
+      <p class="m-kicker" id="reelKick">Reel</p>
+      <h3 id="reelTitle">—</h3>
+      <p id="reelDesc">—</p>
+      <div id="reelRel"></div>
+      <a class="btn reel-ig" href="https://www.instagram.com/saggiogram" target="_blank" rel="noopener"><i data-lucide="instagram"></i> Altri reel su @saggiogram</a>
+    </div>
+  </div>
+</dialog>
 
 <div class="overlay" id="modBack">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -1831,12 +1878,39 @@ async function loadCollegati(){
     const j=await r.json(), m=new Map();
     const add=(a,b)=>{ if(a===b)return; if(!m.has(a))m.set(a,new Set()); m.get(a).add(b); };
     Object.entries(j.collegamenti||{}).forEach(([a,list])=>(list||[]).forEach(b=>{add(a,b);add(b,a);}));
-    REL=m; PERCORSI=j.percorsi||[]; renderProjects(); renderFilms(); renderPercorsi();
+    REELS=j.reel||[]; REELS.forEach(r=>(r.collegati||[]).forEach(b=>{add('reel:'+r.id,b);add(b,'reel:'+r.id);}));
+    REL=m; PERCORSI=j.percorsi||[]; renderProjects(); renderFilms(); renderPercorsi(); renderReels(); openFromHash();
     if(currentFile){ const f=currentFile.f; $('#mRel').innerHTML=relHtml(currentFile.kind==='saggio'&&f.work?'opera:'+f.work.id:f.id); }
     if(currentOpera) $('#opRel').innerHTML=relHtml('opera:'+currentOpera.id);
   }catch{}
 }
-const REL_ORDER={lezione:0,opera:1,film:2,progetto:3,app:4,saggio:1};
+const REL_ORDER={lezione:0,opera:1,film:2,reel:3,progetto:4,app:5,saggio:1};
+/* ════════ REEL (collegati.json → reel: video in reel/ID.mp4, copertina reel/ID.jpg) ════════ */
+let REELS=[], reelPrevHash='';
+const fmtDur=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+function renderReels(){
+  const box=$('#reelCards'); if(!box) return;
+  $('#reel').hidden=!REELS.length;
+  box.innerHTML=[...REELS].sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<button type="button" class="reel-card" data-rel="reel:${esc(r.id)}">
+    <span class="reel-pic"><img src="reel/${esc(r.id)}.jpg" alt="" loading="lazy"><span class="reel-dur">${fmtDur(r.dur)}</span></span>
+    <b>${esc(r.title)}</b></button>`).join('');
+}
+function openReel(id){
+  const r=REELS.find(x=>x.id===id); if(!r) return;
+  const d=$('#reelDlg'), v=$('#reelVideo');
+  $('#reelTitle').textContent=r.title; $('#reelDesc').textContent=r.desc||'';
+  $('#reelKick').textContent='Reel · '+fmtDur(r.dur);
+  $('#reelRel').innerHTML=relHtml('reel:'+r.id);
+  v.poster='reel/'+r.id+'.jpg'; v.src='reel/'+r.id+'.mp4';
+  if(!d.open){ reelPrevHash=location.hash.startsWith('#reel-')?'':location.hash; d.showModal(); }
+  history.replaceState(null,'','#reel-'+r.id);
+  v.play().catch(()=>{});
+  icons();
+}
+function closeReel(){ const d=$('#reelDlg'); if(d.open) d.close(); }
+$('#reelDlg').addEventListener('close',()=>{ const v=$('#reelVideo'); v.pause(); v.removeAttribute('src'); v.load(); if(location.hash.startsWith('#reel-')) history.replaceState(null,'',reelPrevHash||location.pathname); });
+$('#reelClose').addEventListener('click',closeReel);
+$('#reelDlg').addEventListener('click',e=>{ if(e.target.id==='reelDlg') closeReel(); });
 /* ════════ PERCORSI (collegati.json → percorsi: tappe in ordine; le tappe che non esistono ancora si saltano) ════════ */
 let PERCORSI=[];
 function renderPercorsi(){
@@ -1858,6 +1932,7 @@ function renderPercorsi(){
 function relItem(ref){
   if(ref.startsWith('opera:')){ const w=WORKS.find(x=>x.id===ref.slice(6)); return w&&{ref,kind:'opera',label:'Saggio',title:w.title+(w.author?' — '+w.author:'')}; }
   if(ref.startsWith('progetto:')){ const p=PROJECTS.find(x=>x.id===ref.slice(9)); return p&&{ref,kind:'progetto',label:'Progetto',title:p.title,url:p.url}; }
+  if(ref.startsWith('reel:')){ const r=REELS.find(x=>x.id===ref.slice(5)); return r&&{ref,kind:'reel',label:'Reel',title:r.title}; }
   const x=fileMap.get(ref); if(!x) return null;
   return {ref,kind:x.kind,label:{lezione:'Lezione',film:'Film',app:'Pagina sparsa',saggio:'Saggio'}[x.kind],title:x.f.title};
 }
@@ -1869,6 +1944,8 @@ function relHtml(ref,cls){
 function openRel(ref){
   const i=relItem(ref); if(!i) return;
   if(i.kind==='progetto'){ window.open(i.url,'_blank','noopener'); return; }
+  if(i.kind==='reel'){ openReel(ref.slice(5)); return; }
+  closeReel();
   if(i.kind==='film'){ openFile(ref); return; }
   if($('#modBack').classList.contains('open')) closeModal(true);
   if($('#opBack').classList.contains('open')) closeOpera(true);
@@ -3333,6 +3410,8 @@ function boot(){
 function openFromHash(){
   const w0=location.hash.match(/^#opera-(.+)$/);
   if(w0){ const w=WORKS.find(x=>x.id===w0[1]); if(w){ fillOpera(w); $('#opBack').classList.add('open'); document.body.classList.add('locked'); } }
+  const r0=location.hash.match(/^#reel-(.+)$/);
+  if(r0&&!$('#reelDlg').open) openReel(r0[1]);
   const m0=location.hash.match(/^#(?:lezione|saggio|film|app)-(.+)$/);
   if(m0&&fileMap.has(m0[1])&&!$('#modBack').classList.contains('open')) openFile(m0[1]);
 }
