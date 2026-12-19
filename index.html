@@ -206,6 +206,22 @@ h1 .hand path{fill:none;stroke:var(--accent);stroke-width:4.5;stroke-linecap:rou
 .fc-deck b{font-family:var(--font-d);font-weight:600;font-size:1.1rem;line-height:1.2}
 .fc-deck small{font-size:.78rem;color:var(--ink-2)}
 .fc-dlg{width:min(620px,calc(100% - 1.5rem))}
+.map-dlg{width:min(1010px,calc(100% - 1rem))}
+.map-dlg[open]{display:flex;flex-direction:column;overflow:hidden}
+.map-head{padding:1rem 1.2rem .6rem}.map-dlg .map-head h3{margin-bottom:.3rem}
+.map-key{display:flex;flex-wrap:wrap;gap:.2rem .9rem;font-size:.76rem;color:var(--ink-2)}
+.map-key span::before{content:"";display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.35rem;vertical-align:-.05rem;background:var(--c)}
+.k-causa{--c:var(--t-sto)}.k-fase{--c:var(--accent)}.k-forza{--c:var(--t-fil)}.k-idea{--c:var(--t-sag)}
+.map-scroll{flex:1;min-height:0;overflow:auto;border-block:1px solid var(--line);background:var(--paper-3)}
+.map-in{position:relative;width:940px;margin:0 auto}
+.map-in svg{position:absolute;inset:0;width:100%;height:100%}
+.map-in path{fill:none;stroke:var(--ink-2);stroke-width:1.5}.map-in marker path{fill:var(--ink-2);stroke:none}
+.map-n{position:absolute;width:220px;height:62px;font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-top:5px solid var(--c);border-radius:7px;padding:.2rem .4rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.map-n b{font-family:var(--font-d);font-weight:600;font-size:1.02rem;line-height:1.15}.map-n small{font-size:.74rem;color:var(--ink-2);line-height:1.25}
+.map-n:hover,.map-n[aria-pressed=true]{box-shadow:4px 4px 0 var(--hard)}
+.map-l{position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:92px;text-align:center;font-size:.76rem;font-style:italic;line-height:1.2;color:var(--ink);background:var(--paper-3);padding:.05rem .25rem;pointer-events:none}
+.map-l.v{max-width:210px}
+.map-head{flex:none}.map-dlg .map-info{flex:none;padding:.8rem 1.2rem;min-height:5.6rem;color:var(--ink)}
 .fc-in{padding:1.2rem;display:flex;flex-direction:column;gap:.8rem}
 .fc-in h3{margin-bottom:0}
 .fc-bar{height:4px;background:var(--paper-3);border-radius:2px;overflow:hidden}.fc-bar i{display:block;height:100%;background:var(--accent);transition:width .2s}
@@ -902,6 +918,14 @@ footer{background:#1B1712;color:#F0E8D5;padding:clamp(3.5rem,8vh,5.5rem) 0 2rem;
   </div>
 </dialog>
 
+<dialog class="reel-dlg map-dlg" id="mapDlg" aria-labelledby="mapTitle">
+  <button class="ibtn m-close" id="mapClose" aria-label="Chiudi la mappa"><i data-lucide="x"></i></button>
+  <div class="map-head"><p class="m-kicker">Mappa concettuale</p><h3 id="mapTitle">—</h3>
+    <div class="map-key"><span class="k-causa">Cause</span><span class="k-fase">Eventi e fasi</span><span class="k-forza">Forze in campo</span><span class="k-idea">Diritti e idee</span></div></div>
+  <div class="map-scroll" id="mapScroll" tabindex="0" aria-label="Mappa, si può scorrere"><div class="map-in" id="mapIn"></div></div>
+  <p class="map-info" id="mapInfo" aria-live="polite"></p>
+</dialog>
+
 <dialog class="reel-dlg fc-dlg" id="fcDlg" aria-labelledby="fcTitle">
   <button class="ibtn m-close" id="fcClose" aria-label="Chiudi le flashcard"><i data-lucide="x"></i></button>
   <div class="fc-in">
@@ -939,6 +963,7 @@ footer{background:#1B1712;color:#F0E8D5;padding:clamp(3.5rem,8vh,5.5rem) 0 2rem;
         </dl>
         <div class="m-actions">
           <button class="btn accent" id="mRead"><i data-lucide="book-open"></i> Leggi</button>
+          <button class="btn" id="mMap" hidden title="Apri la mappa concettuale"><i data-lucide="network"></i> Mappa</button>
           <button class="btn" id="mFc" hidden title="Ripassa con le flashcard"><i data-lucide="layers"></i> Flashcard</button>
           <button class="btn" id="mRias" hidden title="Apri il riassunto di ripasso"><i data-lucide="clipboard-list"></i> Riassunto</button>
           <button class="ibtn" id="mRiasDl" hidden aria-label="Scarica il riassunto" title="Scarica il riassunto"><i data-lucide="download"></i></button>
@@ -1870,6 +1895,7 @@ function fillModal(x){
   $('#mDesc').textContent=f.desc;
   $('#mRel').innerHTML=relHtml(kind==='saggio'&&f.work?'opera:'+f.work.id:f.id);
   $('#mFc').hidden=!FC[f.id];
+  $('#mMap').hidden=!MAPPE[f.id];
   $('#mDate').textContent=fmtDate(f.date);
   $('#mSize').textContent=fmtSize(f.size);
   $('#mDl').textContent=f.dl;
@@ -1953,6 +1979,42 @@ function closeReel(){ const d=$('#reelDlg'); if(d.open) d.close(); }
 $('#reelDlg').addEventListener('close',()=>{ const v=$('#reelVideo'); v.pause(); v.removeAttribute('src'); v.load(); if(location.hash.startsWith('#reel-')) history.replaceState(null,'',reelPrevHash||location.pathname); });
 $('#reelClose').addEventListener('click',closeReel);
 $('#reelDlg').addEventListener('click',e=>{ if(e.target.id==='reelDlg') closeReel(); });
+/* ════════ MAPPE (mappe.json → idLezione: nodi [id, colonna, riga, tipo, titolo, sottotitolo, spiegazione, slide], legami [da, a, parole, "hv"?]) ════════ */
+let MAPPE={}, mapPrevHash='';
+async function loadMappe(){
+  try{ const r=await fetch('mappe.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; MAPPE=await r.json(); }catch{ return; }
+  openFromHash();
+  if(currentFile) $('#mMap').hidden=!MAPPE[currentFile.f.id];
+}
+function openMap(id){
+  const m=MAPPE[id], x=fileMap.get(id), d=$('#mapDlg'); if(!m||!x||d.open) return;
+  const W=220, H=62, P=122, cx=n=>120+n[1]*350, cy=n=>50+n[2]*P, by=Object.fromEntries(m.nodi.map(n=>[n[0],n]));
+  let paths='', labels='';
+  m.legami.forEach(([a,b,t,hv])=>{
+    const A=by[a], B=by[b], x1=cx(A), y1=cy(A), x2=cx(B), y2=cy(B), s=Math.sign(x2-x1); let p, lx, ly;
+    if(!s){ p=`M${x1} ${y1+H/2}V${y2-H/2-3}`; lx=x1; ly=y1+P/2; if(y2-y1>P) ly=y1+H/2+26; }
+    else if(y1===y2){ p=`M${x1+s*W/2} ${y1}H${x2-s*(W/2+3)}`; lx=(x1+x2)/2; ly=y1; }
+    else if(hv){ p=`M${x1+s*W/2} ${y1}H${x2}V${y2-H/2-3}`; lx=(x1+x2)/2+s*50; ly=y1; }
+    else{ p=`M${x1} ${y1+H/2}V${y2}H${x2-s*(W/2+3)}`; lx=(x1+x2)/2-s*40; ly=y2; }
+    paths+=`<path d="${p}" marker-end="url(#mapArr)"/>`;
+    labels+=`<span class="map-l${s?'':' v'}" style="left:${lx}px;top:${ly}px">${esc(t)}</span>`;
+  });
+  $('#mapTitle').textContent=x.f.title;
+  $('#mapIn').style.height=(Math.max(...m.nodi.map(cy))+64)+'px';
+  $('#mapIn').innerHTML=`<svg aria-hidden="true"><defs><marker id="mapArr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z"/></marker></defs>${paths}</svg>${labels}`+
+    m.nodi.map(n=>`<button type="button" class="map-n k-${esc(n[3])}" data-n="${esc(n[0])}" aria-pressed="false" style="left:${cx(n)-W/2}px;top:${cy(n)-H/2}px"><b>${esc(n[4])}</b><small>${esc(n[5])}</small></button>`).join('');
+  $('#mapIn').onclick=e=>{ const b=e.target.closest('[data-n]'); if(!b) return; const n=by[b.dataset.n];
+    $$('.map-n',$('#mapIn')).forEach(q=>q.setAttribute('aria-pressed',q===b));
+    $('#mapInfo').innerHTML=`<b>${esc(n[4])}.</b> ${esc(n[6])} <small>(slide ${n[7]})</small>`; };
+  $('#mapInfo').textContent='Segui le frecce e leggi le parole sopra. Tocca un riquadro per la spiegazione.';
+  mapPrevHash=location.hash.startsWith('#mappa-')?'':location.hash; d.showModal();
+  history.replaceState(null,'','#mappa-'+id);
+  const sc=$('#mapScroll'); sc.scrollTop=0; sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2;
+}
+$('#mapClose').addEventListener('click',()=>$('#mapDlg').close());
+$('#mapDlg').addEventListener('click',e=>{ if(e.target.id==='mapDlg') $('#mapDlg').close(); });
+$('#mapDlg').addEventListener('close',()=>{ if(location.hash.startsWith('#mappa-')) history.replaceState(null,'',mapPrevHash||location.pathname); });
+$('#mMap').addEventListener('click',()=>currentFile&&openMap(currentFile.f.id));
 /* ════════ FLASHCARD (flashcard.json: { idLezione: [[domanda, risposta, slide], …] }; le carte da ripassare restano in localStorage) ════════ */
 let FC={}, fc=null, fcPrevHash='';
 async function loadFlash(){
@@ -3504,7 +3566,7 @@ function boot(){
   icons();
   const cy=$('#copyYear'); if(cy) cy.textContent=String(new Date().getFullYear());
   const tTop=$('#teacherTop'); if(tTop) tTop.hidden=!TCFG;
-  loadPublicData(); loadCollegati(); loadFlash();
+  loadPublicData(); loadCollegati(); loadFlash(); loadMappe();
   const idle=window.requestIdleCallback||(cb=>setTimeout(cb,1500));
   idle(()=>{ ensurePdfJs().catch(()=>{}); });
   openFromHash();
@@ -3515,6 +3577,8 @@ function openFromHash(){
   if(w0){ const w=WORKS.find(x=>x.id===w0[1]); if(w){ fillOpera(w); $('#opBack').classList.add('open'); document.body.classList.add('locked'); } }
   const r0=location.hash.match(/^#reel-(.+)$/);
   if(r0&&!$('#reelDlg').open) openReel(r0[1]);
+  const p0=location.hash.match(/^#mappa-(.+)$/);
+  if(p0) openMap(p0[1]);
   const c0=location.hash.match(/^#flashcard-(.+)$/);
   if(c0&&FC[c0[1]]&&fileMap.has(c0[1])&&!$('#fcDlg').open) openFlash(c0[1]);
   const m0=location.hash.match(/^#(?:lezione|saggio|film|app)-(.+)$/);
