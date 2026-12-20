@@ -342,6 +342,7 @@ section{padding-block:clamp(3.2rem,7vh,5.5rem)}
 .op-num{font-family:var(--font-d);font-weight:600;font-size:1.55rem;color:var(--c);line-height:1}
 .op-pt{font-weight:600;font-size:.98rem;text-align:left;padding:0;display:block}
 .op-pt:hover{color:var(--c)}
+.op-ps{display:block;font-size:.86rem;line-height:1.4;color:var(--ink-2);margin-top:.15rem}
 .op-pm{display:block;font-family:var(--font-m);font-size:.66rem;color:var(--ink-2);margin-top:.25rem}
 .band{background:var(--paper-2);border-block:1.5px solid var(--ink)}
 .top-list{list-style:none;margin-top:1.8rem}
@@ -526,6 +527,7 @@ footer{background:#1B1712;color:#F0E8D5;padding:clamp(3.5rem,8vh,5.5rem) 0 2rem;
   .rd-head{flex-wrap:wrap}
 }
 @media(max-width:560px){.file,.essay,.op-part{grid-template-columns:2.3rem minmax(0,1fr) auto}.f-dl{display:none}}
+@media(max-width:560px){.op-part{grid-template-columns:2.3rem minmax(0,1fr);row-gap:.5rem}.op-part .f-actions{grid-column:2;justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}html{scroll-behavior:auto}.diario-track{overflow-x:auto}}
 </style>
 </head>
@@ -2120,6 +2122,8 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-rel]'); i
 
 /* ════════ PAGINA DELL'OPERA ════════ */
 let currentOpera=null;
+/* prima frase della descrizione; niente per quelle generiche «Parte N del saggio…» */
+const firstSentence = d=>!d||/^Parte \d+ del saggio/.test(d)?'':d.match(/^.*?[.?!](?=\s|$)|^.+/)[0];
 function fillOpera(w){
   currentOpera=w;
   const m=SUBJ_META[w.subj]||SUBJ_META.x;
@@ -2145,6 +2149,7 @@ function fillOpera(w){
       <span class="op-num">${String(n).padStart(2,'0')}</span>
       <span class="op-pbody">
         <button class="op-pt" data-act="view" data-file="${f.id}">${esc(f.title)}</button>
+        ${firstSentence(f.desc)?`<span class="op-ps">${esc(firstSentence(f.desc))}</span>`:''}
         <span class="op-pm">Parte ${n} · ${pm}${f.riassunto?' · <span class="rias-chip">riassunto</span>':''}</span>
       </span>
       <span class="f-dl" title="Scaricamenti"><i data-lucide="arrow-down-to-line"></i><b data-dl="${f.id}">${f.dl}</b></span>
