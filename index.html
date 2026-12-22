@@ -2002,6 +2002,8 @@ function openMap(id){
     labels+=`<span class="map-l${s?'':' v'}" style="left:${lx}px;top:${ly}px">${esc(t)}</span>`;
   });
   $('#mapTitle').textContent=x.f.title;
+  const key=x.s?.id==='fil'?['Problemi','Autori e tappe','Metodi e miti','Concetti']:['Cause','Eventi e fasi','Forze in campo','Diritti e idee'];
+  $$('.map-key span').forEach((q,i)=>q.textContent=key[i]);
   $('#mapIn').style.height=(Math.max(...m.nodi.map(cy))+64)+'px';
   $('#mapIn').innerHTML=`<svg aria-hidden="true"><defs><marker id="mapArr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z"/></marker></defs>${paths}</svg>${labels}`+
     m.nodi.map(n=>`<button type="button" class="map-n k-${esc(n[3])}" data-n="${esc(n[0])}" aria-pressed="false" style="left:${cx(n)-W/2}px;top:${cy(n)-H/2}px"><b>${esc(n[4])}</b><small>${esc(n[5])}</small></button>`).join('');
