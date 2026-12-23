@@ -1676,6 +1676,7 @@ async function renderCover(x){
     ctx.fillStyle='#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
     await page.render({canvasContext:ctx,viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;
     if(currentFile!==x) return;
+    pane.querySelectorAll('canvas').forEach(c=>c.remove());
     pane.prepend(canvas);
     pane.classList.add('has-thumb');
     if(!x.f.pages){
@@ -3537,7 +3538,7 @@ function bind(){
       if(w){ fillOpera(w); $('#opBack').classList.add('open'); document.body.classList.add('locked'); }
       else { closeModal(true); closeOpera(true); }
     }
-    else if(m){ if(fileMap.has(m[1])){ fillModal(fileMap.get(m[1])); $('#modBack').classList.add('open'); document.body.classList.add('locked'); } }
+    else if(m){ if(fileMap.has(m[1])&&currentFile!==fileMap.get(m[1])){ fillModal(fileMap.get(m[1])); $('#modBack').classList.add('open'); document.body.classList.add('locked'); } }
     else { closeModal(true); closeOpera(true); }
   });
 }
