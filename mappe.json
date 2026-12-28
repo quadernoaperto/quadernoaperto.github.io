@@ -1533,7 +1533,7 @@
 ["pio", 2, 4, "forza", "Pio IX", "papa dal 1846", "Amnistia, moderata libertà di stampa e Consulta di Stato. Anche Carlo Alberto e Leopoldo II fanno riforme.", 9],
 ["praga", 0, 5, "fase", "Praga e Budapest", "autonomia e indipendenza", "Le richieste dei popoli dell'Impero sono represse nel sangue.", 8],
 ["vienna", 1, 5, "fase", "Rivolta di Vienna", "marzo 1848", "Le proteste cacciano Metternich. A dicembre Ferdinando I abdica in favore di Francesco Giuseppe.", 8],
-["costituzioni", 2, 5, "idea", "Costituzioni", "gennaio-marzo 1848", "Le rivolte di Palermo e Napoli piegano Ferdinando II; seguono Leopoldo II e Pio IX.", 10],
+["costituzioni", 2, 5, "idea", "Costituzioni", "gennaio-marzo 1848", "Le rivolte di Palermo e Napoli piegano Ferdinando II; a febbraio segue Leopoldo II, il 14 marzo Pio IX.", 10],
 ["berlino", 0, 6, "fase", "Rivolta di Berlino", "la Prussia", "È la scintilla della rivolta nazionale tedesca.", 8],
 ["statuto", 2, 6, "idea", "Statuto Albertino", "4 marzo 1848", "Il re ha l'esecutivo; Senato di nomina regia e Camera eletta a suffragio censitario fanno le leggi. In vigore fino al 1948.", 10],
 ["francoforte", 0, 7, "idea", "Assemblea di Francoforte", "Grande o Piccola Germania?", "Si divide sull'Austria. Federico Guglielmo IV rifiuta la corona offerta dal basso.", 8],
