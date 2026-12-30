@@ -13,6 +13,7 @@
     "film-io-daniel-blake": ["film-la-legge-del-mercato", "film-nomadland", "opera:il-capitale-nell-antropocene", "film-la-classe-operaia-va-in-paradiso"],
     "film-la-legge-del-mercato": ["film-nomadland", "il-pensiero-di-karl-marx", "opera:il-capitale-nell-antropocene", "film-la-classe-operaia-va-in-paradiso"],
     "film-nomadland": ["opera:il-capitale-nell-antropocene", "film-la-classe-operaia-va-in-paradiso"],
+    "film-parasite": ["hegel-la-fenomenologia-del-sistema", "il-pensiero-di-karl-marx", "opera:il-capitale-nell-antropocene", "film-la-legge-del-mercato", "film-io-daniel-blake"],
     "film-terra-e-liberta": ["film-il-vento-che-accarezza-lerba", "progetto:antefatti-2gm", "il-pensiero-di-karl-marx"],
     "film-il-vento-che-accarezza-lerba": ["le-origini-e-gli-sviluppi-della-prima-guerra-mondiale"],
     "film-orizzonti-di-gloria": ["film-niente-di-nuovo-sul-fronte-occidentale", "film-uomini-contro", "le-origini-e-gli-sviluppi-della-prima-guerra-mondiale"],
